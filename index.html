@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bastion — Progress</title>
+<style>
+  :root{
+    --bg:#0a0d12; --panel:#11161f; --panel2:#151b26; --line:#242d3d; --line2:#2d3849;
+    --ink:#eef2f8; --muted:#a9b6c8; --faint:#8fa0b5;
+    --green:#3ecf8e; --green-dim:#12342a; --amber:#f2b64a; --amber-dim:#3a2d10;
+    --blue:#8db4ff; --red:#ff8f8f;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+  a{color:var(--blue)}
+  /* header */
+  header{border:1px solid var(--line);background:linear-gradient(180deg,#141a26,#10141d);border-radius:18px;padding:22px 20px 18px}
+  .kicker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:700}
+  .badge{font-size:14px;letter-spacing:.02em;text-transform:none;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid var(--line2);color:var(--ink);background:#1a2231}
+  .badge.lock{border-color:#3a4a63;background:#182335}
+  h1{font-size:30px;line-height:1.15;margin:12px 0 8px;letter-spacing:-.02em}
+  .one{font-size:17px;color:var(--muted);margin:0;max-width:44em}
+  .one strong{color:var(--ink)}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  .meta b{color:var(--ink);font-weight:650}
+  .dot{color:#4a5a72}
+  /* glance stats */
+  .glance{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;min-width:0}
+  .stat .n{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}
+  .stat .n small{font-size:16px;color:var(--muted);font-weight:600}
+  .stat .l{font-size:14px;color:var(--muted);margin-top:4px}
+  .stat.warn{border-color:#4a3a18;background:#1b160c}
+  .stat.warn .n{color:var(--amber)}
+  .stat.ok .n{color:var(--green)}
+  /* segmented visual */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:12px}
+  .panel h2{font-size:18px;margin:0 0 4px}
+  .panel .sub{font-size:14px;color:var(--muted);margin:0}
+  .seg{display:flex;height:26px;border-radius:8px;overflow:hidden;border:1px solid var(--line2);margin-top:14px;background:#0d1119}
+  .seg .g{background:#2fbf71!important;height:26px;display:block}
+  .seg .a{background:#e8a33d!important;height:26px;display:block}
+  .seg-legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:14px;color:var(--muted)}
+  .seg-legend b{color:var(--ink)}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+  .note{font-size:14px;color:var(--muted);background:var(--panel2);border:1px dashed var(--line2);border-radius:10px;padding:10px 12px;margin-top:14px}
+  .note b{color:var(--ink)}
+  /* bars */
+  .bar-row{margin-top:14px}
+  .bar-row .top{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted)}
+  .bar-row .top b{color:var(--ink)}
+  .track{height:12px;border-radius:999px;background:#0d1119;border:1px solid var(--line);margin-top:6px;overflow:hidden}
+  .fill{height:100%;background:var(--green)}
+  .fill.amber{background:var(--amber)}
+  .fill.blue{background:var(--blue)}
+  /* filter */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+  .filters button{appearance:none;border:1px solid var(--line2);background:#151c29;color:var(--ink);font-size:14px;font-weight:650;border-radius:999px;padding:10px 16px;cursor:pointer;min-height:44px}
+  .filters button[aria-pressed="true"]{background:var(--ink);color:#0b0f16;border-color:var(--ink)}
+  .filters button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  section{margin-top:14px}
+  .sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 2px 10px}
+  .sec-head h2{font-size:20px;margin:0}
+  .sec-head p{margin:0;font-size:14px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .card.proven{border-left:4px solid var(--green)}
+  .card.unproven{border-left:4px solid var(--amber)}
+  .card.next{border-left:4px solid var(--blue)}
+  .card.next.gated{border-left-color:#5b6b82;border-style:solid}
+  .card h3{font-size:17px;margin:2px 0 6px;line-height:1.3}
+  .card p{font-size:15px;color:var(--muted);margin:0}
+  .card p b{color:var(--ink)}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+  .tag.g{color:#7fe6b5;background:var(--green-dim);border:1px solid #1f5c44}
+  .tag.a{color:#ffd27a;background:var(--amber-dim);border:1px solid #6b531f}
+  .tag.b{color:#bcd2ff;background:#16233c;border:1px solid #2d4a7a}
+  .nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{font-size:14px;font-weight:650;background:#0d1119;border:1px solid var(--line);border-radius:8px;padding:5px 9px;color:var(--muted)}
+  .chip b{color:var(--ink)}
+  .hidden{display:none !important}
+  /* steps */
+  .step-num{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:16px;background:#16233c;border:1px solid #2d4a7a;color:#bcd2ff;margin-bottom:10px}
+  .gated-label{font-size:14px;color:var(--amber);font-weight:700;margin-top:8px}
+  /* snapshot */
+  .snap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .snap .cell{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .snap .v{font-size:22px;font-weight:750;letter-spacing:-.01em}
+  .snap .k{font-size:14px;color:var(--muted);margin-top:2px}
+  footer{margin-top:22px;border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:18px}
+  footer .principle{font-size:18px;font-weight:700;margin:0 0 8px}
+  footer p{font-size:14px;color:var(--muted);margin:4px 0}
+  footer p b{color:var(--ink)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;background:#0d1119;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#cfe0f5}
+  @media (min-width:700px){
+    .wrap{padding:28px 24px 48px}
+    h1{font-size:38px}
+    .glance{grid-template-columns:repeat(4,1fr)}
+    .grid.two{grid-template-columns:1fr 1fr}
+    .snap{grid-template-columns:repeat(4,1fr)}
+  }
+  @media (max-width:380px){
+    h1{font-size:26px}
+    .glance{grid-template-columns:1fr 1fr}
+    .snap{grid-template-columns:1fr 1fr}
+  }
+.hidden{display:none!important}@media print{[data-status]{display:block!important}.hidden{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">
+      <span>Bastion</span><span class="dot">•</span>
+      <span class="badge lock">Public progress page</span>
+      <span class="badge">Progress</span>
+    </div>
+    <h1>Bastion — Progress</h1>
+    <p class="one"><strong>Developer-first authorization + enforcement for sensitive AI agent actions.</strong><br>
+      Pivot from broad enterprise governance platform.</p>
+    <div class="meta">
+      <span><b>Verified</b> 27 Dec 2026</span>
+      <span><b>Repo</b> <code>jalaldiab123/Bastion</code> (private)</span>
+      <span>Dev environment only — not production, not deployed</span>
+    </div>
+  </header>
+
+  <div class="glance" aria-label="At a glance">
+    <div class="stat ok"><div class="n">296 <small>+ 17</small></div><div class="l">Unit tests passed (Vitest + Python)</div></div>
+    <div class="stat ok"><div class="n">140<small> / 140</small></div><div class="l">Integration tests passed on local Postgres 16</div></div>
+    <div class="stat ok"><div class="n">13<small> / 13</small></div><div class="l">Full build tasks passed</div></div>
+    <div class="stat warn"><div class="n">0</div><div class="l">Builders talked to yet — customer validation not started</div></div>
+  </div>
+
+  <div class="panel" aria-label="Where verification stands">
+    <h2>Where verification stands</h2>
+    <p class="sub">8 verification checks proven vs 3 platform items not proven (customer validation counted separately below)</p>
+    <div style="height:26px;border-radius:8px;border:1px solid #2a3348;background:linear-gradient(to right,#2fbf71 0%,#2fbf71 72.7%,#e8a33d 72.7%,#e8a33d 100%);margin-top:14px" role="img" aria-label="8 of 11 verification checks proven in dev, 3 not proven: Docker, production, refund flow. Customer validation counted separately below."></div><div class="seg-legend">
+      <span><span class="sw" style="background:var(--green)"></span><b>8 proven</b> in dev</span>
+      <span><span class="sw" style="background:var(--amber)"></span><b>3 not proven / absent</b> (Docker · production · refund flow)</span>
+    </div>
+    <div class="note">⚠ <b>This bar is visual only.</b> It counts verification checks. It is <b>not</b> a production-readiness score — Bastion is <b>not production-ready</b> and not deployed.</div>
+
+    <div class="bar-row">
+      <div class="top"><span><b>Tests</b> — 296 Vitest + 17 Python unit, 140 integration</span><span>313 + 140 passed</span></div>
+      <div class="track"><div class="fill" style="width:100%"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="top"><span><b>Codebase</b> — source vs test lines (excl. tests in source count)</span><span>~30.1k source · ~17.8k test</span></div>
+      <div class="track"><div class="fill blue" style="width:63%"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="top"><span><b>Customer validation</b> — builders talked to</span><span>0 of 10 planned</span></div>
+      <div class="track"><div class="fill amber" style="width:2%"></div></div>
+    </div>
+  </div>
+
+  <div class="filters" role="group" aria-label="Filter by status">
+    <button type="button" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" data-filter="proven" aria-pressed="false">✓ Proven</button>
+    <button type="button" data-filter="unproven" aria-pressed="false">⚠ Not proven</button>
+    <button type="button" data-filter="next" aria-pressed="false">→ Next</button>
+  </div>
+  <p style="font-size:14px;color:var(--muted);margin:2px 2px 0">Filter is optional — in print or without JavaScript, every card below stays visible with its label.</p>
+
+  <section data-section="proven">
+    <div class="sec-head"><h2>Proven in dev</h2><p>Independently reproduced · 27 Dec 2026 · clean unzip</p></div>
+    <div class="grid two">
+      <article class="card proven" data-status="proven">
+        <span class="tag g">✓ Proven in dev</span>
+        <h3>Install passes</h3>
+        <p><b>460 packages</b> installed with a frozen lockfile. Node <code>24.17.0</code> · pnpm <code>11.11.0</code>.</p>
+        <div class="nums"><span class="chip"><b>460</b> pkgs</span><span class="chip">Node 24.17.0</span><span class="chip">pnpm 11.11.0</span></div>
+      </article>
+      <article class="card proven" data-status="proven">
+        <span class="tag g">✓ Proven in dev</span>
+        <h3>Builds pass</h3>
+        <p>Packages build <b>10 / 10</b>. Full build <b>13 / 13</b> tasks, including web and marketing.</p>
+        <div class="nums"><span class="chip"><b>10/10</b> packages</span><span class="chip"><b>13/13</b> full build</span></div>
+      </article>
+      <article class="card proven" data-status="proven">
+        <span class="tag g">✓ Proven in dev</span>
+        <h3>Tests pass</h3>
+        <p><b>296 Vitest</b> unit tests + <b>17 Python</b> tests. Integration <b>140 / 140</b> against local Postgres 16.</p>
+        <div class="nums"><span class="chip"><b>296</b> Vitest</span><span class="chip"><b>17</b> Python</span><span class="chip"><b>140/140</b> integration</span></div>
+      </article>
+      <article class="card proven" data-status="proven">
+        <span class="tag g">✓ Proven in dev</span>
+        <h3>Typecheck, lint &amp; format pass</h3>
+        <p>TS <b>13 / 13</b> typecheck tasks, lint <b>13 / 13</b>, format check passes. Python mypy and ruff clean.</p>
+        <div class="nums"><span class="chip">Typecheck ✓</span><span class="chip">Lint ✓</span><span class="chip">Format ✓</span></div>
+      </article>
+      <article class="card proven" data-status="proven">
+        <span class="tag g">✓ Proven in dev</span>
+        <h3>Database migrates &amp; seeds (local Postgres 16)</h3>
+        <p>Migrations applied, <b>34 tables</b> created, schema check ready. Seed: 4 agents, 3 policies, 3 environments, 4 approvals, 8 decisions, 4 executions, 5 users.</p>
+        <div class="nums"><span class="chip"><b>34</b> tables</span><span class="chip">Postgres 16 local</span></div>
+      </article>
+      <article class="card proven" data-status="proven">
+        <span class="tag g">✓ Proven in dev</span>
+        <h3>Dev health checks return 200</h3>
+        <p>Gateway, web, and marketing health endpoints live and ready in <b>development mode</b>. Production boot is separate — see below.</p>
+        <div class="nums"><span class="chip">Gateway · 200</span><span class="chip">Web · 200</span><span class="chip">Marketing · 200</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section data-section="unproven">
+    <div class="sec-head"><h2>Not proven / not built</h2><p>Read this before claiming anything works</p></div>
+    <div class="grid two">
+      <article class="card unproven" data-status="unproven">
+        <span class="tag a">⚠ Not proven</span>
+        <h3>Docker compose on Postgres 18.4 — untested</h3>
+        <p>No Docker was available in the verification sandbox. The compose stack pins <b>Postgres 18.4</b>; what was proven used <b>local Postgres 16</b>. That does <b>not</b> prove the compose file.</p>
+      </article>
+      <article class="card unproven" data-status="unproven">
+        <span class="tag a">⚠ Not proven</span>
+        <h3>Production boot — not proven</h3>
+        <p>Needs a real production environment: https origins, deployment environment, secrets, standalone/Docker artifact. The dev <code>.env</code> is <b>correctly rejected</b> in production — by design, not a code bug found.</p>
+      </article>
+      <article class="card unproven" data-status="unproven">
+        <span class="tag a">⚠ Does not exist yet</span>
+        <h3>Refund-specific flow — does not exist</h3>
+        <p>No refund tool, no <b>$100 / $500</b> thresholds, no executor, no payment provider, no money movement. <code>demo-agent</code> is empty. What exists is only the generic path: <b>invoice_payment authorize → approval → execute → agent self-reports</b>. Bastion does not execute the payment itself.</p>
+      </article>
+      <article class="card unproven" data-status="unproven">
+        <span class="tag a">⚠ Not started</span>
+        <h3>Customer validation — 0 builders talked to</h3>
+        <p><b>0</b> conversations yet. This label matters: technical proof in dev is not customer proof. No design partner yet.</p>
+      </article>
+    </div>
+  </section>
+
+  <section data-section="next">
+    <div class="sec-head"><h2>Next optimal steps</h2><p>In order — do not skip ahead</p></div>
+    <div class="grid two">
+      <article class="card next" data-status="next">
+        <div class="step-num">1</div><span class="tag b">→ Do first</span>
+        <h3>Builder validation — 10 conversations</h3>
+        <p>Talk to <b>10 AI-agent builders doing sensitive actions</b>. First warm lead: <b>Jiaqi Wang</b> (Agentic AI @ BMO, LinkedIn).</p>
+        <p style="margin-top:8px"><b>No messages sent yet.</b> Outreach needs Jalal’s approval before anyone is contacted.</p>
+      </article>
+      <article class="card next gated" data-status="next">
+        <div class="step-num">2</div><span class="tag b">→ Only if step 1 is positive</span>
+        <h3>Enforced refund reference workflow</h3>
+        <p><b>Under $100</b> auto · <b>$100–500</b> approval · <b>over $500</b> deny. Trusted executor isolated from the agent. <b>No real money.</b></p>
+        <div class="gated-label">Gated on validation — not built yet.</div>
+      </article>
+      <article class="card next" data-status="next">
+        <div class="step-num">3</div><span class="tag b">→ Next</span>
+        <h3>One design partner</h3>
+        <p>One builder team using Bastion on a real sensitive-action workflow, with feedback shaping what gets built next.</p>
+      </article>
+      <article class="card next" data-status="next">
+        <div class="step-num">4</div><span class="tag b">→ Only then</span>
+        <h3>Production, Docker &amp; security</h3>
+        <p>Close the Docker / Postgres 18.4 compose gap, prove production boot with a real environment, then security hardening — <b>after</b> validation, not before.</p>
+      </article>
+    </div>
+  </section>
+
+  <section data-section="snapshot">
+    <div class="sec-head"><h2>Codebase snapshot</h2><p>Counted from the Bastion zip inspected 27 Dec 2026 · last commit 29 Jul</p></div>
+    <div class="snap">
+      <div class="cell"><div class="v">30,112</div><div class="k">Lines of source (excl. tests)</div></div>
+      <div class="cell"><div class="v">17,760</div><div class="k">Test lines</div></div>
+      <div class="cell"><div class="v">59</div><div class="k">Test files · 433 files total</div></div>
+      <div class="cell"><div class="v">10</div><div class="k">Packages in the monorepo</div></div>
+    </div>
+    <div class="panel" style="margin-top:10px">
+      <p style="font-size:15px;color:var(--muted);margin:0">
+        <b style="color:var(--ink)">Layout:</b> monorepo — <code>apps/web</code> control plane · <code>apps/gateway</code> API · <code>apps/marketing</code> site · <code>apps/demo-agent</code> <b>(empty)</b> · 10 packages. Repo: <code>jalaldiab123/Bastion</code> (private). For Bastion we stay on the <code>jalaldiab123</code> account.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="principle">Label what is proven, never fake the rest.</p>
+    <p><b>Public progress page.</b> Verified 27 Dec 2026. This page is published publicly as a progress snapshot; Bastion itself remains in development only and is not production-ready. It contains no secrets or credentials and no Bastion source code.</p>
+    <p><b>Verified 27 Dec 2026</b> · Node 24.17.0 / pnpm 11.11.0 · local Postgres 16 (Docker / Postgres 18.4 compose untested) · dev mode only.</p>
+    <p>Reopen this file anytime to re-read true progress. When a gate above changes, update its label — do not move it to “proven” on a screenshot or a single green check.</p>
+  </footer>
+
+</div>
+<script>
+(function(){
+  var btns = document.querySelectorAll('[data-filter]');
+  var cards = document.querySelectorAll('[data-status]');
+  var sections = document.querySelectorAll('[data-section]');
+  function apply(f){
+    btns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-filter')===f)); });
+    cards.forEach(function(c){
+      var show = (f==='all' || c.getAttribute('data-status')===f);
+      c.classList.toggle('hidden', !show);
+    });
+    sections.forEach(function(s){
+      if(f==='all'){ s.classList.remove('hidden'); return; }
+      var any = s.querySelectorAll('[data-status="'+f+'"]').length>0;
+      s.classList.toggle('hidden', !any);
+    });
+  }
+  btns.forEach(function(b){ b.addEventListener('click', function(){ apply(b.getAttribute('data-filter')); }); });
+})();
+</script>
+</body>
+</html>
